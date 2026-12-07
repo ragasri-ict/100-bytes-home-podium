@@ -1,0 +1,1417 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<link id=favicon rel=icon type="image/svg+xml">
+<title>100 Bytes Home</title>
+<style>
+:root{color-scheme:dark;--void:#080c13;--hull:#111923;--signal:#e7be80;--memory:#f5e9d3;--ok:#72c6a6;--lost:#cf7770;--static:#8e9aa8;--line:#293847;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--void);color:var(--memory);font:16px/1.45 system-ui,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--signal);outline-offset:4px}
+.shell{max-width:1310px;margin:auto;padding:0 clamp(14px,3.8vw,60px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);min-height:64px}
+.brand{display:flex;align-items:center;gap:9px;white-space:nowrap;font-weight:720;letter-spacing:-.025em}
+.brand svg{width:36px;height:36px;flex:none}
+.settings{display:flex;justify-content:flex-end;gap:3px 8px}
+.settings button,.quiet{min-height:44px;color:#aab7c3;background:none;border:0;padding:0 7px}
+.settings button:hover,.quiet:hover{color:var(--memory)}
+.layout{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);gap:clamp(22px,4.8vw,68px);align-items:start;padding:clamp(22px,2.5vw,38px) 0 28px}
+.chapters,.chapter-list{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.chapters{justify-content:space-between;padding-top:6px}
+.chapters button,.archive-actions button{background:none;color:var(--memory);border:0;min-height:44px;padding:0 8px}
+.chapter-list button{min-width:44px}
+.seed{width:14ch;background:var(--void);color:inherit;border:1px solid #61717f;padding:6px;font-family:var(--mono)}
+.trace{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.trace summary{padding-block:11px}
+.trace pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.edit-tools,.capture-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.edit-tools button,.capture-tools button:not(.action),.slot button{min-height:44px;background:none;color:var(--memory);border:1px solid var(--line);padding:0 8px}
+.capture-tools .action{width:auto;padding-inline:12px}
+.edit-tools [aria-pressed=true]{border-color:var(--signal)}
+.scene canvas[data-edit]{width:min(55%,230px);touch-action:none;cursor:crosshair;background:repeating-conic-gradient(#1b2c38 0 25%,#253745 0 50%) 0 0/12.5% 12.5%}
+.scene:has([data-edit]) .frame-id{visibility:hidden}
+.packets{flex-wrap:wrap}
+.slot button{color:inherit;width:100%;min-height:44px;padding:0;border:0}
+.chapters [aria-current]{color:var(--signal);box-shadow:inset 0 -2px}
+.chapters .done{color:var(--ok)}
+.chapters button:disabled{color:var(--static);opacity:.65}
+.note{max-width:82%;margin:16px;color:var(--memory);font:italic clamp(1.1rem,3vw,1.85rem)/1.25 Georgia,serif;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;max-height:65%;overflow:auto}
+textarea{display:block;width:100%;resize:vertical;min-height:72px;padding:9px;background:var(--void);color:var(--memory);border:1px solid #61717f;font:inherit}
+[data-chapter="1"] .scene{background:#22232d}
+[data-chapter="2"] .scene{background:#221c26}
+[data-chapter="3"] .scene{background:#222531;border-color:#927464}
+[data-chapter="4"] .scene{background:#102c3a}
+[data-chapter="5"] .scene{background:#172d28}
+dialog{width:min(92vw,620px);max-height:86vh;overflow:auto;background:var(--hull);color:var(--memory);border:1px solid var(--signal);padding:clamp(14px,4vw,30px)}
+dialog::backdrop{background:#04070de6}
+#archive-status{white-space:pre-line}
+#archive-reply{white-space:pre-line}
+.archive-actions,.archive-row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.archive-row{border-top:1px solid var(--line);padding:9px 0;justify-content:flex-start}
+.archive-row canvas{width:48px;image-rendering:pixelated;flex:none;background:var(--void)}
+.archive-row span{overflow-wrap:anywhere;white-space:pre-wrap}
+.archive-row .hint{width:100%;margin:0}
+.kicker,.caption,.legend,.hint,.slot,.forecast strong,.meter-label{font:500 .72rem/1.35 var(--mono)}
+.kicker{margin:0 0 12px;color:var(--signal);text-transform:uppercase;letter-spacing:.15em}
+h1{font:400 clamp(1.95rem,3.95vw,3.7rem)/1.03 Georgia,serif;letter-spacing:-.045em;margin:0}
+h1 span{display:block;color:var(--signal);font-style:italic;text-wrap:balance}
+#hook span{font-size:.84em;text-wrap:wrap}
+.story{margin:15px 0 20px;max-width:46ch;color:#cdd6dc}
+.memory{margin:0}
+.scene{position:relative;isolation:isolate;aspect-ratio:1.64;min-height:155px;overflow:hidden;display:grid;place-items:center;border:1px solid #435363;background:#0f1b27;box-shadow:inset 0 0 36px #080c13}
+.scene::before,.scene::after{content:"";position:absolute;pointer-events:none;z-index:-1}
+.scene::before{inset:0;background:radial-gradient(circle at 11px 17px,#829ca9 1px,transparent 1.5px) 0 0/91px 61px,radial-gradient(circle at 33px 6px,#425f73 1px,transparent 1.5px) 0 0/139px 83px;opacity:.54}
+.scene::after{inset:76% -15% -60%;border-radius:50%;border:1px solid #38596b;background:#0a131e;box-shadow:0 -10px 40px #1b394556}
+.scene canvas{width:min(58%,322px);height:auto;image-rendering:pixelated;filter:drop-shadow(0 6px 16px #020610)}
+.frame-id{position:absolute;left:14px;top:16px;color:#a3bac7;font:10px var(--mono);letter-spacing:.07em}
+.caption{padding-top:10px;color:#aab7c3}
+[data-stage=crossing] .scene{border-color:#92734e}
+[data-stage=crossing] .frame-id{inset:auto;color:var(--signal);font-size:.82rem;letter-spacing:.13em}
+[data-stage=failed] .scene{border-color:#67464b}
+[data-stage=received] .scene{border-color:#55937e}
+[data-stage=received] canvas{animation:arrive .38s steps(6,end) both}
+@keyframes arrive{from{opacity:.25;clip-path:inset(0 0 95%)}to{opacity:1;clip-path:inset(0)}}
+.terminal{background:var(--hull);border:1px solid var(--line);border-top:1px solid #aa8759;padding:clamp(15px,2.4vw,28px);min-width:0}
+h2{margin:0;font:600 clamp(1.2rem,2.1vw,1.65rem)/1.15 system-ui,sans-serif;letter-spacing:-.035em}
+.forecast{margin:12px 0 16px;color:#e0cba9;border-bottom:1px solid var(--line);padding:0 0 11px;font-size:.88rem}
+.forecast strong{color:var(--signal);display:block;margin-bottom:4px;text-transform:uppercase}
+fieldset{border:0;padding:0;margin:0 0 14px;min-width:0}
+legend{color:#aab7c3;margin:0 0 7px;padding:0;font:.75rem var(--mono);letter-spacing:.045em}
+.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.option{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px;background:#0c141e;border:1px solid #61717f;min-height:44px;padding:5px 9px 5px 13px;cursor:pointer;font-size:.88rem}
+.option:hover{background:#19242e}
+.option:has(:checked){border-color:var(--signal);background:#241f1c;color:var(--signal);box-shadow:inset 3px 0 var(--signal)}
+.option:has(:focus-visible){outline:2px solid var(--memory);outline-offset:3px;z-index:1}
+.option input{position:absolute;opacity:0;width:1px;height:1px}
+.option small{font:.72rem var(--mono);white-space:nowrap}
+.spares{grid-template-columns:repeat(4,minmax(0,1fr))}
+.spares .option{justify-content:center;padding-inline:5px;font:1rem var(--mono)}
+.spares[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.options[data-count="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.options[data-count="5"]{grid-template-columns:repeat(5,minmax(0,1fr))}
+.spares .option:has(:checked){box-shadow:inset 0 -3px var(--signal)}
+.packet-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:3px}
+.packets{display:flex;gap:6px;margin:0;padding:0;list-style:none}
+#outcome-packets:not(:empty){padding:10px;background:#0c141e;border:1px solid var(--line)}
+.slot{width:28px;height:28px;display:grid;place-items:center;color:#1d2426;background:var(--memory);border:1px solid var(--memory);border-radius:2px;font-size:.7rem;font-weight:700}
+#outcome-packets .slot{width:34px;height:34px}
+[data-stage=damage] #outcome-packets .slot{width:46px;height:46px}
+.slot[data-kind="repair"]{background:none;color:var(--signal);border:1px dashed var(--signal);border-radius:8px 2px}
+[data-stage=crossing] .slot{animation:pulse .48s ease-out both;animation-delay:calc(var(--packet)*20ms)}
+@keyframes pulse{from{transform:translateX(-9px);opacity:.35}to{transform:none;opacity:1}}
+.slot[data-lost]{background:#2a1e24;color:#eca5a0;border:1px dashed var(--lost);animation:break .32s steps(3,end) both}
+.slot[data-rebuild]{color:#08271d;background:var(--ok);border-color:var(--ok);animation:arrive .24s steps(3,end) both;animation-delay:calc(var(--packet)*55ms)}
+@keyframes break{from{transform:translateY(-3px);opacity:.2}to{transform:none;opacity:1}}
+.legend{color:var(--static);font-size:.66rem}
+.budget{margin:17px 0 12px}
+.meter-label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;color:var(--static)}
+.meter-label b{font-size:1rem;color:var(--memory)}
+.meter-label [data-over]{color:var(--lost)}
+.meter{display:flex;height:8px;margin:6px 0;background:#2b3945;overflow:hidden}
+.meter span{flex:none;height:100%;transition:width .16s}
+.payload,.cost-key i{background:var(--memory)}
+.overhead,.cost-key i:nth-of-type(2){background:#859eac}
+.parity,.cost-key i:nth-of-type(3){background:repeating-linear-gradient(125deg,#bf985d 0 4px,#e7be80 4px 8px)}
+.meter[data-over]{box-shadow:0 0 0 1px var(--lost)}
+.cost-key{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.cost-key i{width:9px;height:7px;margin-left:5px}
+.action{display:block;width:100%;min-height:47px;border:1px solid var(--signal);background:var(--signal);color:#18130f;font-weight:735}
+.action:hover{background:var(--memory);border-color:var(--memory)}
+.action[data-risk]{background:#201a20;color:#f2b4ac;border-color:#a36460}
+.action[data-risk]:hover{background:#3a262b}
+.action:disabled{background:transparent;color:#ebaaa4;border-color:#ad6762}
+.hint{margin:8px 0 0;color:var(--static)}
+.plan-status{margin:7px 0 0;color:var(--ok);font-size:.83rem}
+.plan-status[data-risk]{color:#f2b4ac}
+.arrival h2{font:clamp(2rem,4vw,3.5rem)/1 Georgia,serif}
+.arrival p{margin:13px 0 16px}
+.arrival .action,.arrival .quiet{margin-top:18px}
+.capture-tools:has(button:not([hidden])){margin-top:18px}
+.arrival .capture-tools .action{margin-top:0}
+[data-stage=received] .arrival h2{color:var(--ok)}
+[data-stage=failed] .arrival h2{color:#eca5a0}
+.transcript{margin:18px 0 20px;padding:0 0 0 14px;border-left:1px solid var(--ok);font:italic clamp(1.15rem,2vw,1.42rem)/1.35 Georgia,serif;color:var(--memory)}
+footer{border-top:1px solid var(--line);padding:15px 0 22px;color:var(--static);font:.72rem var(--mono)}
+#plan-jump{display:none}
+@media(max-width:680px) and (max-height:760px){
+	[data-stage=prepare] #hook:not([hidden])~#plan-jump{display:inline-block;margin-top:4px;color:var(--signal)}
+}
+@media(max-width:680px){
+	.layout{grid-template-columns:1fr;gap:18px;padding-top:24px}
+	.scene{max-height:242px}
+	.scene canvas{width:min(53%,211px)}
+}
+@media(max-width:420px){
+	.top{min-height:54px}
+	.brand{font-size:.93rem;gap:5px}.brand svg{width:28px;height:28px}
+	.settings{gap:0}.settings button{font-size:.73rem;padding:0 4px}
+	.layout{padding-top:15px}.story{margin:9px 0 12px;font-size:.94rem}
+}
+@media(max-width:340px){
+	h1{text-wrap:balance}
+	#hook{font-size:1.75rem;text-wrap:wrap}
+	.brand{font-size:.84rem}.brand svg{width:21px;height:21px}
+	.settings button{font-size:.69rem;white-space:nowrap}
+}
+:root[data-reduced] *{scroll-behavior:auto}
+:root[data-reduced] *{animation:none!important;transition:none!important}
+</style>
+<script id="wire">
+"use strict";
+const wire=(()=>{
+const LIMIT=100,TAG=0xA0,HEADER=3,ENVELOPE=7;
+const{ceil}=Math;
+const exp=new Uint8Array(510),log=new Uint8Array(256);
+for(let power=0,value=1;power<255;power++){
+	exp[power]=exp[power+255]=value;
+	log[value]=power;
+	value<<=1;
+	if(value&256)value^=0x11D;
+}
+const multiply=(a,b)=>a&&b?exp[log[a]+log[b]]:0;
+function inverse(a){
+	if(!a)throw new RangeError("Zero has no field inverse");
+	return exp[255-log[a]];
+}
+function row(k,id){
+	return Uint8Array.from({length:k},(_,j)=>id<k?Number(id===j):inverse(id^j));
+}
+function invert(matrix){
+	const k=matrix.length;
+	const work=matrix.map((values,i)=>Uint8Array.from([...values,...row(k,i)]));
+	for(let j=0;j<k;j++){
+		const pivot=work.findIndex((values,i)=>i>=j&&values[j]!==0);
+		if(pivot<0)return null;
+		[work[pivot],work[j]]=[work[j],work[pivot]];
+		const scale=inverse(work[j][j]);
+		for(let col=j;col<2*k;col++)work[j][col]=multiply(work[j][col],scale);
+		for(let i=0;i<k;i++){
+			if(i===j||work[i][j]===0)continue;
+			const factor=work[i][j];
+			for(let col=j;col<2*k;col++)work[i][col]^=multiply(work[j][col],factor);
+		}
+	}
+	return work.map(values=>values.slice(k));
+}
+function combine(coefficients,rows,width){
+	const bytes=new Uint8Array(width);
+	coefficients.forEach((coefficient,j)=>{
+		for(let i=0;i<width;i++)bytes[i]^=multiply(coefficient,rows[j][i]);
+	});
+	return bytes;
+}
+function crc32(...chunks){
+	let crc=-1;
+	for(const chunk of chunks){
+		for(const byte of chunk){
+			crc^=byte;
+			for(let i=0;i<8;i++)crc=(crc>>>1)^(crc&1?0xEDB88320:0);
+		}
+	}
+	return(~crc)>>>0;
+}
+const checksum=(k,n,width,fields,raw)=>crc32([TAG,k,n,width,...fields],raw);
+const profile=(k,n)=>Number.isInteger(k)&&Number.isInteger(n)&&1<=k&&k<=n&&n<=8;
+const rowWidth=(k,payload)=>ceil((ENVELOPE+payload)/ k);
+function ledger(k,n,payload){
+	const width=rowWidth(k,payload);
+	return{
+		headers:n*HEADER,fields:3,payload,crc:4,
+		padding:k*width-ENVELOPE-payload,parity:(n-k)*width,
+		width,total:n*(HEADER+width)
+	};
+}
+const fail=code=>({ok:false,code});
+function parse(bytes){
+	if(!(bytes instanceof Uint8Array))return fail("input");
+	if(bytes.length>LIMIT)return fail("oversized");
+	if(!bytes.length)return fail("no-packets");
+	if(bytes.length<HEADER)return fail("truncated");
+	const k=(bytes[0]&15)+1,n=(bytes[1]>>>4)+1,width=bytes[2];
+	const stride=HEADER+width;
+	if((bytes[0]&0xF0)!==TAG)return fail("version");
+	if(!profile(k,n)||!width||n*stride>LIMIT)return fail("header");
+	if(bytes.length%stride)return fail("truncated");
+	const records=Array(n).fill(null);
+	for(let offset=0;offset<bytes.length;offset+=stride){
+		const id=bytes[offset+1]&15;
+		if(bytes[offset]!==bytes[0]||(bytes[offset+1]>>>4)!==n-1||
+				bytes[offset+2]!==width||id>=n)return fail("header");
+		if(records[id])return fail("duplicate");
+		records[id]=bytes.subarray(offset,offset+stride);
+	}
+	return{ok:true,k,n,width,stride,records};
+}
+return Object.freeze({LIMIT,TAG,HEADER,ENVELOPE,multiply,inverse,row,invert,
+	combine,crc32,checksum,profile,rowWidth,ledger,fail,parse});
+})();
+</script>
+<script id="receiver">
+"use strict";
+const receiver=(()=>{
+function decompress(payload,length){
+	if(!Number.isInteger(length)||length<0||length>255)return null;
+	const output=new Uint8Array(length);
+	let read=0,written=0;
+	while(read<payload.length){
+		const token=payload[read++];
+		const run=token>=128;
+		const count=run?token-125:token+1;
+		if(written+count>length||read+(run?1:count)>payload.length)return null;
+		if(run){
+			output.fill(payload[read++],written,written+count);
+		}else{
+			output.set(payload.subarray(read,read+count),written);
+			read+=count;
+		}
+		written+=count;
+	}
+	return written===length?output:null;
+}
+function unpackBitmap(raw){
+	return Uint8Array.from({length:256},(_,i)=>(raw[i>>3]>>(7-(i&7)))&1);
+}
+function receive(bytes){
+	const parsed=wire.parse(bytes);
+	if(!parsed.ok)return parsed;
+	const{k,n,width,records}=parsed;
+	const ids=records.flatMap((record,id)=>record?[id]:[]);
+	if(ids.length<k)return{...wire.fail("insufficient"),received:ids.length,required:k};
+	const selected=ids.slice(0,k);
+	const inverse=wire.invert(selected.map(id=>wire.row(k,id)));
+	if(!inverse)return wire.fail("singular");
+	const shards=selected.map(id=>records[id].subarray(wire.HEADER));
+	const data=inverse.map(row=>wire.combine(row,shards,width));
+	for(const id of ids.slice(k)){
+		const rebuilt=wire.combine(wire.row(k,id),data,width);
+		if(rebuilt.some((byte,i)=>byte!==records[id][i+wire.HEADER]))return wire.fail("inconsistent");
+	}
+	const body=new Uint8Array(k*width);
+	data.forEach((row,i)=>body.set(row,i*width));
+	const[flags,length,size]=body;
+	const end=3+size;
+	if(body.length<wire.ENVELOPE||flags>3||!length||!size||
+			wire.rowWidth(k,size)!==width||body.subarray(end+4).some(Boolean)){
+		return wire.fail("envelope");
+	}
+	const bitmap=flags>=2,packed=flags&1;
+	if((bitmap&&length!==32)||(!packed&&size!==length))return wire.fail("memory");
+	const payload=body.subarray(3,end);
+	const raw=packed?decompress(payload,length):payload.slice();
+	if(!raw)return wire.fail("compression");
+	const expected=new DataView(body.buffer).getUint32(end,true);
+	if(expected!==wire.checksum(k,n,width,body.subarray(0,3),raw))return wire.fail("crc");
+	const ledger=wire.ledger(k,n,size),codec=packed?"rle":"raw";
+	if(bitmap)return{ok:true,kind:"bitmap",raw,pixels:unpackBitmap(raw),ledger,codec};
+	try{
+		const text=new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(raw);
+		return{ok:true,kind:"text",raw,text,ledger,codec};
+	}catch{
+		return wire.fail("utf8");
+	}
+}
+async function receiveFile(file){
+	const size=file?.size;
+	if(!Number.isInteger(size)||size<0)return wire.fail("input");
+	if(size>wire.LIMIT)return wire.fail("oversized");
+	if(!size)return wire.fail("no-packets");
+	try{
+		const buffer=await file.arrayBuffer();
+		if(!(buffer instanceof ArrayBuffer)||buffer.byteLength!==size)return wire.fail("read");
+		return receive(new Uint8Array(buffer));
+	}catch{
+		return wire.fail("read");
+	}
+}
+return Object.freeze({decompress,receive,receiveFile});
+})();
+</script>
+<script id="sender">
+"use strict";
+const sender=(()=>{
+function compress(raw){
+	const output=[];
+	let i=0;
+	const startsRun=at=>at+2<raw.length&&raw[at]===raw[at+1]&&raw[at]===raw[at+2];
+	while(i<raw.length){
+		const start=i++;
+		if(startsRun(start)){
+			while(i<raw.length&&i-start<130&&raw[i]===raw[start])i++;
+			output.push(125+i-start,raw[start]);
+		}else{
+			while(i<raw.length&&i-start<128&&!startsRun(i))i++;
+			output.push(i-start-1,...raw.subarray(start,i));
+		}
+	}
+	return Uint8Array.from(output);
+}
+function memoryBytes(kind,memory){
+	if(kind==="text"&&typeof memory==="string"&&memory.length>0&&
+			memory.length<=255&&!/[\uD800-\uDFFF]/u.test(memory)){
+		const raw=new TextEncoder().encode(memory);
+		if(raw.length<=255)return raw;
+	}
+	if(kind==="bitmap"&&memory instanceof Uint8Array&&memory.length===256&&
+			memory.every(pixel=>pixel<=1)){
+		const raw=new Uint8Array(32);
+		memory.forEach((pixel,i)=>{raw[i>>3]|=pixel<<(7-(i&7));});
+		return raw;
+	}
+	return null;
+}
+function prepare(kind,memory,k,n,budget=wire.LIMIT){
+	if(!wire.profile(k,n))return wire.fail("profile");
+	if(!Number.isInteger(budget)||budget<1||budget>wire.LIMIT)return wire.fail("budget");
+	const raw=memoryBytes(kind,memory);
+	if(!raw)return wire.fail("memory");
+	const choices=[raw,compress(raw)].map((payload,index)=>{
+		const codec=index?"rle":"raw";
+		const ledger=wire.ledger(k,n,payload.length);
+		const fits=payload.length<=255&&ledger.total<=budget;
+		return{codec,ledger,fits,payload};
+	});
+	return{ok:true,raw,choices};
+}
+function quote(kind,memory,k,n,budget){
+	const plan=prepare(kind,memory,k,n,budget);
+	if(!plan.ok)return plan;
+	return{ok:true,rawBytes:plan.raw.length,
+		choices:plan.choices.map(({codec,ledger,fits})=>({codec,ledger,fits}))};
+}
+function encode(kind,memory,k,n,codec="auto",budget){
+	if(!["auto","raw","rle"].includes(codec))return wire.fail("codec");
+	const plan=prepare(kind,memory,k,n,budget);
+	if(!plan.ok)return plan;
+	const[rawChoice,rleChoice]=plan.choices;
+	const chooseRle=codec==="rle"||(codec==="auto"&&rleChoice.fits&&
+		(!rawChoice.fits||rleChoice.ledger.total<rawChoice.ledger.total));
+	const choice=chooseRle?rleChoice:rawChoice;
+	const{fits,ledger,payload}=choice;
+	if(!fits)return{...wire.fail("over-budget"),ledger};
+	const{width,total}=ledger;
+	const body=new Uint8Array(k*width);
+	body.set([(kind==="bitmap"?2:0)+Number(chooseRle),plan.raw.length,payload.length]);
+	body.set(payload,3);
+	new DataView(body.buffer).setUint32(3+payload.length,
+		wire.checksum(k,n,width,body.subarray(0,3),plan.raw),true);
+	const data=Array.from({length:k},(_,i)=>body.subarray(i*width,(i+1)*width));
+	const bytes=new Uint8Array(total);
+	const stride=wire.HEADER+width;
+	for(let id=0;id<n;id++){
+		const offset=id*stride;
+		bytes.set([wire.TAG|(k-1),((n-1)<<4)|id,width],offset);
+		bytes.set(id<k?data[id]:wire.combine(wire.row(k,id),data,width),offset+wire.HEADER);
+	}
+	return{ok:true,codec:choice.codec,bytes,ledger};
+}
+return Object.freeze({compress,quote,encode});
+})();
+</script>
+<script id="channel">
+"use strict";
+const channel=(()=>{
+function damage(bytes,seed,losses,mode="spread"){
+	if(!Number.isInteger(seed)||seed<1||seed>0xFFFFFFFF||
+			!Number.isInteger(losses)||losses<0||!["spread","burst","data"].includes(mode)){
+		return wire.fail("channel");
+	}
+	const parsed=wire.parse(bytes);
+	if(!parsed.ok)return parsed;
+	const{k,n,records,stride}=parsed;
+	if(records.includes(null))return wire.fail("incomplete-send");
+	const available=mode==="data"?k:n;
+	const count=Math.min(losses,available);
+	const ids=Array.from({length:available},(_,i)=>i);
+	function next(){
+		seed^=seed<<13;
+		seed^=seed>>>17;
+		seed^=seed<<5;
+		return seed>>>0;
+	}
+	let lost;
+	if(mode==="burst"&&count){
+		const start=next()%(available-count+1);
+		lost=ids.slice(start,start+count);
+	}else{
+		for(let i=0;i<count;i++){
+			const j=i+next()%(available-i);
+			[ids[i],ids[j]]=[ids[j],ids[i]];
+		}
+		lost=ids.slice(0,count).sort((a,b)=>a-b);
+	}
+	const survivors=new Uint8Array((n-count)*stride);
+	let offset=0;
+	records.forEach((record,id)=>{
+		if(lost.includes(id))return;
+		survivors.set(record,offset);
+		offset+=stride;
+	});
+	return{ok:true,lost,bytes:survivors};
+}
+return Object.freeze({damage});
+})();
+</script>
+<body>
+<div class=shell>
+<header class=top>
+<div class=brand>
+<svg id="identity" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+				<rect width="24" height="24" rx="4" fill="#111923"/>
+				<path d="M19 8A8 8 0 1 0 19 16" fill="none" stroke="#e7be80" stroke-width="2.1"/>
+				<path d="M7 9h4V6h3v3h3v3h-5v2H9v3H7v-5H5V9z" fill="#f5e9d3"/>
+				<path d="M19 10h3v3h-3zm-2 4h2v2h-2zM21 16h2v2h-2z" fill="#72c6a6"/>
+			</svg>
+<span>100 Bytes Home</span>
+</div>
+<div class=settings>
+<button id=sound type=button aria-label=Sound aria-pressed=false>Sound off</button>
+<button id=motion type=button aria-pressed=false>Motion on</button>
+</div>
+</header>
+<nav class=chapters aria-label="Play modes">
+<div class=chapter-list><button id=story-mode>Story</button><button id=signal-mode>Signal</button><button id=mode>Capsule</button></div>
+<button id=open-archive>Memory Archive</button>
+</nav>
+<nav class="chapters chapter-list" id=chapters aria-label="Story chapters"></nav>
+<main class=layout id=mission>
+<section id=scene-panel aria-labelledby=hook>
+<p class=kicker id=chapter></p>
+<h1 id=hook tabindex=-1>You have 100 bytes left. <span>What would you send home?</span></h1>
+<h1 id=chapter-title tabindex=-1 hidden></h1>
+<p class=story id=mission-copy></p>
+<div id=file-tools hidden><button class=quiet id=import type=button>Open capsule file</button><input id=file type=file accept=.100bytes hidden></div>
+<figure class=memory>
+<div class=scene>
+<span class=frame-id id=frame-id>MEMORY BUFFER</span>
+<canvas width=16 height=16 id=picture role=img></canvas>
+<p class=note id=note-preview tabindex=0 hidden></p>
+</div>
+<figcaption class=caption id=memory-title aria-live=polite></figcaption>
+</figure>
+<button class=quiet id=plan-jump type=button>Plan transmission ↓</button>
+<div class=edit-tools id=editor hidden>
+<button id=eraser type=button aria-pressed=false>Erase</button><button id=undo type=button>Undo</button><button id=clear type=button>Clear</button>
+<p class=hint id=editor-help>16×16 pixels. Draw by touch or mouse. Arrow keys move, Space marks.</p>
+</div>
+</section>
+<section class=terminal id=terminal aria-labelledby=prepare-title>
+<form id=prepare>
+<h2 id=prepare-title tabindex=-1>Prepare transmission</h2>
+<div id=signal-tools hidden>
+<label for=seed>Challenge seed</label>
+<input class=seed id=seed maxlength=11 spellcheck=false autocomplete=off>
+<button class=quiet id=use-seed type=button>Load seed</button><button class=quiet id=daily type=button>Today’s puzzle</button>
+<p id=benchmark class=hint role=status></p>
+</div>
+<p class=forecast><strong>Loss forecast</strong><span id=forecast></span></p>
+<fieldset id=repair-options aria-describedby=strategy>
+<legend>Repair packets</legend>
+<div class="options spares" id=spares></div>
+<p id=strategy class=plan-status role=status></p>
+</fieldset>
+<fieldset id=memory-options>
+<legend id=memory-legend>Memory</legend>
+<div class=options id=memories></div>
+</fieldset>
+<div id=message-editor hidden>
+<label for=draft id=draft-label>Write to Dad</label>
+<textarea id=draft maxlength=255 rows=2 spellcheck=false></textarea>
+</div>
+<fieldset id=packing-options>
+<legend>Packing</legend>
+<div class=options>
+<label class=option><input type=radio name=codec value=raw checked>Raw <small id=raw-cost></small></label>
+<label class=option><input type=radio name=codec value=rle>Packed <small id=rle-cost></small></label>
+</div>
+<p class=hint id=packing-hint></p>
+</fieldset>
+<fieldset id=width-options hidden>
+<legend>Data packets</legend><div class="options spares" id=widths></div>
+</fieldset>
+<div class=packet-line><ol class=packets id=plan-packets aria-label="Planned packets"></ol><span class=legend>D Data · R Repair</span></div>
+<div class=budget>
+<div class=meter-label><b id=used></b><span id=remaining></span></div>
+<div class=meter id=meter aria-hidden=true>
+<span class=payload></span><span class=overhead></span><span class=parity></span>
+</div>
+<div class="legend cost-key" id=cost-key>
+<i aria-hidden=true></i><span id=cost-payload></span>
+<i aria-hidden=true></i><span id=cost-overhead></span>
+<i aria-hidden=true></i><span id=cost-parity></span>
+</div>
+</div>
+<button type=submit class=action id=send aria-describedby=strategy>Transmit</button>
+</form>
+<div class=arrival id=arrival hidden>
+<h2 id=result-title tabindex=-1 aria-describedby=result-copy></h2>
+<blockquote class=transcript id=reply hidden></blockquote>
+<p id=result-copy></p>
+<ol class=packets id=outcome-packets aria-label="Packet outcomes"></ol>
+<small class=legend id=receipt-key hidden>+ Rebuilt data</small>
+<p id=result-stats class=hint aria-live=polite></p>
+<div class=capture-tools><button class=action id=recover type=button hidden>Recover memory</button><button id=export type=button hidden></button></div>
+<button class=quiet id=skip type=button>Skip to receipt</button>
+<button class=action id=back type=button hidden></button>
+<button class=quiet id=replay type=button hidden>Replay chapter</button>
+</div>
+<details class=trace><summary>Engineering View</summary><pre class=hint id=ledger></pre>
+<p class=hint>GF(256) arithmetic builds repair packets. Any k intact packets suffice. CRC‑32 checks for accidental damage.</p>
+</details>
+</section>
+</main>
+<footer>Some things are worth sending.</footer>
+</div>
+<dialog id=archive aria-labelledby=archive-title>
+<div class=archive-actions><h2 id=archive-title>Memory Archive</h2><button id=close-archive type=button autofocus>Close</button></div>
+<div id=archive-ending hidden><p>Not everything has to be lost.</p><blockquote class=transcript id=archive-reply></blockquote></div>
+<p id=archive-status></p><div id=archive-rows></div>
+<div class=archive-actions><button id=reset type=button>Reset story progress</button></div>
+</dialog>
+<script id="story">
+"use strict";
+const story=(()=>{
+const rows=image=>Uint8Array.from(image.join(""),mark=>Number(mark==="#"));
+const tile=hex=>Uint8Array.from({length:256},(_,i)=>(parseInt(hex[i>>2],16)>>(3-(i&3)))&1);
+const light=Array(16).fill("................");
+light.splice(8,4,".....####.......",".....#..#.......",".....#..#.......",".....####.......");
+const chapters=[
+	{title:"First Light",copy:"Dad left the kitchen light on until you made it home. Now you’re beyond the Moon and the signal is breaking up. Send him the part he’ll recognize.",
+		budget:100,sizes:[3],loss:[3,3],mode:"burst",choices:[
+			["Whole view",rows([
+				".............##.","..#.........####",".............##.","......#.........",
+				".....###........","....#####..#....","...#######......","..#########.....",
+				"...##..###......","...##..###...#..","...##..###..###.","...#######...#..",
+				"##....##..###...","..###.#.##...###","....#...#..#....",".###..#..#...#.."
+			])],["Light alone",rows(light)]
+		]},
+	{title:"Familiar Faces",copy:"Dad found an old print of you and Mara in your too-big school coats. At this range, even a crop can be a keepsake.",
+		budget:76,sizes:[2],loss:[2,2],choices:[
+			["Both faces",tile("000023087bbe67be49967e66663c3c1818187e3cffffe7e74242424200000000")],
+			["Mara’s grin",tile("000000000000000000000000000024002400000042003c000000000000000000")],
+			["My coat",tile("00000000000000000000000018003c007e005a005a007e000000000000000000")]
+		],reply:"Mara says you’re only allowed to send that photo if you send the good side. — Dad"},
+	{title:"Words Unsent",copy:"The line opens again. You meant to write before you left. Put one thing you wish you’d said into the space you have.",
+		budget:58,sizes:[2],loss:[1,1],draft:"I miss our kitchen. 🌙",reply:"I’m here. Take your time. — Dad"},
+	{title:"The Storm",copy:"Static swallows Dad’s voice. You took a picture of the flash over the antenna. Split it into smaller data packets to fit more protection.",
+		budget:92,sizes:[2,3,4],loss:[3,3],mode:"burst",choices:[
+			["Antenna flash",tile("00c00180030006003fc0038007000e001c003800740042002500180024004200")]
+		],reply:"I had that old radio on the bench all night. I thought we’d lost you. — Dad"},
+	{title:"Blue Dot",copy:"Earth rises past the antenna. This window might drop two packets or three. Choose what to keep and how much risk to take.",
+		budget:86,sizes:[2,3,4],loss:[2,3],mode:"burst",choices:[
+			["Whole Earth",tile("000007e01c38371c6e16761aec05e88bf111fba95ed66f523aac1f7807e00000")],
+			["Blue dot",tile("000000000000000000000000018003c003c00180000000000000000000000000")]
+		],reply:"We’re that little from where you are? Come tell me about it when you’re back. — Dad"},
+	{title:"What Remains",copy:"The Moon slips behind you. There’s room for one last line before the radio goes quiet. Tell Dad what you want him to do with the light.",
+		budget:65,sizes:[1],loss:[1,1],choices:[
+			["Keep it on","Leave the light on."],["Let him rest","You can turn it off."]
+		]}
+];
+const kind=chapter=>chapter.draft||typeof chapter.choices[0][1]==="string"?"text":"bitmap";
+const drops=(chapter,seed)=>chapter.loss[0]===chapter.loss[1]?chapter.loss[0]:chapter.loss[0]+(seed&1);
+function reply(index,memory){
+	if(!index)return memory.pixels.filter(Boolean).length<20?
+		"I’d know that window anywhere. I still leave the light on. — Dad":
+		"I’m standing at that window now. Never seen our roof from out there before. — Dad";
+	if(index===chapters.length-1)return memory.text===chapters[index].choices[0][1]?
+		"I’ll leave it on. The kettle too. — Dad":"All right. I’ll leave the door unlocked. — Dad";
+	return chapters[index].reply;
+}
+function entry(index,hex,seed){
+	if(typeof hex!=="string"||hex.length>200||!/^(?:[a-f0-9]{2})+$/.test(hex))return null;
+	const bytes=Uint8Array.from(hex.match(/../g),part=>parseInt(part,16));
+	const chapter=chapters[index],record=wire.parse(bytes);
+	if(!chapter||!record.ok)return null;
+	const spent=record.n*record.stride,spares=record.n-record.k;
+	if(spent>chapter.budget||!chapter.sizes.includes(record.k)||spares>chapter.loss[1]||
+			record.n-bytes.length/ record.stride!==drops(chapter,seed))return null;
+	const memory=receiver.receive(bytes);
+	if(!memory.ok||memory.kind!==kind(chapter))return null;
+	if(chapter.choices&&!chapter.choices.some(([,source])=>memory.kind==="text"?
+		memory.text===source:memory.pixels.every((pixel,i)=>pixel===source[i])))return null;
+	return{memory,spent};
+}
+function open(storage,seed){
+	const key="100-bytes-story-v1";
+	let history=[],available=Boolean(storage);
+	try{
+		const saved=JSON.parse(storage?.getItem(key)||"null");
+		if(saved&&Number.isInteger(saved.seed)&&saved.seed>0&&saved.seed<=0xffffffff){
+			seed=saved.seed;
+			for(const hex of Array.isArray(saved.history)?saved.history.slice(0,chapters.length):[]){
+				if(!entry(history.length,hex,seed))break;
+				history.push(hex);
+			}
+		}
+	}catch(error){
+		if(!(error instanceof SyntaxError))available=false;
+	}
+	function save(){
+		if(!available)return;
+		try{storage.setItem(key,JSON.stringify({seed,history}));}
+		catch{available=false;}
+	}
+	save();
+	return{
+		get seed(){return seed;},
+		get size(){return history.length;},
+		get available(){return available;},
+		get(index){return entry(index,history[index],seed);},
+		remember(index,bytes){
+			if(index<0||index>history.length)return false;
+			const hex=Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
+			if(!entry(index,hex,seed))return false;
+			history[index]=hex;
+			save();
+			return true;
+		},
+		reset(nextSeed){seed=nextSeed;history=[];save();}
+	};
+}
+return{chapters,kind,drops,reply,open};
+})();
+</script>
+<script id="capsule">
+"use strict";
+const capsule={
+erase(bytes,id){
+	const parsed=wire.parse(bytes);
+	const record=parsed.records?.[id];
+	if(!record)return bytes;
+	const at=record.byteOffset-bytes.byteOffset;
+	const kept=new Uint8Array(bytes.length-record.length);
+	kept.set(bytes.subarray(0,at));
+	kept.set(bytes.subarray(at+record.length),at);
+	bytes.fill(0);
+	return kept;
+}
+};
+</script>
+<script id="signal">
+"use strict";
+const signal=(()=>{
+const key=n=>"S1-"+n.toString(16).padStart(8,"0").toUpperCase();
+const daily=(date=new Date())=>key(Number(date.toISOString().slice(0,10).replaceAll("-","")));
+function challenge(id){
+	if(!/^S1-[\da-f]{8}$/i.test(id))return null;
+	const seed=parseInt(id.slice(3),16);
+	const mix=Math.imul(seed^seed>>>16,0x45d9f3b)>>>0;
+	const art=[0,1,3,4].flatMap(i=>story.chapters[i].choices.map(choice=>[i,choice]));
+	const[scene,source]=art[(mix>>>9)%art.length];
+	const loss=1+mix%3,sizes=[1,2,3,4];
+	const costs=new Set();
+	for(const k of sizes){
+		for(let repair=loss;repair<=4;repair++){
+			for(const plan of sender.quote("bitmap",source[1],k,k+repair).choices){
+			if(plan.fits)costs.add(plan.ledger.total);
+			}
+		}
+	}
+	const optimum=Math.min(...costs);
+	return{id:key(seed),seed:seed||1,title:source[0],choices:[source],scene,sizes,repairs:4,costs,
+		mode:mix&8?"burst":"spread",loss:[loss,loss],optimum,budget:Math.min(100,optimum+8+mix%5)};
+}
+function records(storage){
+	const session=new Map();
+	return({id,costs,budget},cost)=>{
+		const valid=n=>costs.has(n)&&n<=budget;
+		const key="signal-"+id;
+		let saved;
+		try{saved=Number(storage?.getItem(key));}catch{}
+		const best=Math.min(session.get(key)??Infinity,valid(saved)?saved:Infinity,valid(cost)?cost:Infinity);
+		if(!Number.isFinite(best))return null;
+		session.set(key,best);
+		if(valid(cost)&&best!==saved)try{storage?.setItem(key,best);}catch{}
+		return best;
+	};
+}
+return{daily,challenge,records};
+})();
+</script>
+<script id="first-light">
+"use strict";
+(()=>{
+const byId=id=>document.getElementById(id);
+const say=(id,text)=>{byId(id).textContent=text;};
+function element(tag,text,className){
+	const node=document.createElement(tag);
+	if(text)node.textContent=text;
+	if(className)node.className=className;
+	return node;
+}
+function hide(hidden,...ids){
+	for(const id of ids)byId(id).hidden=hidden;
+}
+const form=byId("prepare"),terminal=byId("terminal");
+const picture=byId("picture"),brush=picture.getContext("2d");
+const arrival=byId("arrival"),result=byId("result-title"),skip=byId("skip");
+const systemMotion=matchMedia("(prefers-reduced-motion: reduce)");
+const{chapters}=story;
+const last=chapters.length-1;
+const drawing=new Uint8Array(256);
+const workshop={title:"Send something yours.",copy:"Draw or write a memory. Encode it, then erase a packet to see what makes it through.",
+	budget:100,sizes:[1,2,3,4],loss:[0,4],choices:[["Drawing",drawing],["Text",""]]};
+const isCapsule=()=>index===-1;
+const isSignal=()=>index===-2;
+const seed=()=>crypto.getRandomValues(new Uint32Array(1))[0]||1;
+let storage;
+try{storage=localStorage;}catch{}
+const run=story.open(storage,seed());
+const personalBest=signal.records(storage);
+let challenge=signal.challenge(signal.daily());
+const drafts=new Map();
+let chapter,index,returnChapter=0,exported,undo,pointer,cursor=0,importRevision=0;
+let audio,motion=false,pending,firstLightFailures=0;
+let timerLoss,timerReceipt;
+const voices=new Set();
+const countLabel=(count,label)=>`${count} ${label}${count===1?"":"s"}`;
+const score={
+	select:[[0,76,.075]],
+	send:[[0,52,.14],[.13,59,.14],[.26,64,.16]],
+	loss:[[0,50,.13],[.075,41,.2]],
+	home:[[0,64,.22],[.12,71,.24],[.28,68,.32],[.45,76,.46]],
+	short:[[0,59,.18],[.15,55,.29]]
+};
+function toggle(id,text,pressed){
+	say(id,text);
+	byId(id).setAttribute("aria-pressed",pressed);
+}
+function stopCues(){
+	for(const voice of voices)voice.stop();
+	voices.clear();
+}
+function setMotion(){
+	const reduced=systemMotion.matches||motion;
+	document.documentElement.toggleAttribute("data-reduced",reduced);
+	toggle("motion",reduced?"Motion reduced":"Motion on",reduced);
+	byId("motion").disabled=systemMotion.matches;
+	if(reduced){
+		stopCues();
+		if(pending&&!pending.manual)finish();
+	}
+}
+byId("motion").onclick=()=>{motion=!motion;setMotion();};
+systemMotion.addEventListener("change",setMotion);
+byId("sound").onclick=async()=>{
+	if(audio){
+		const muted=audio;
+		audio=null;
+		voices.clear();
+		toggle("sound","Sound off",false);
+		await muted.close().catch(()=>{});
+		return;
+	}
+	let enabled;
+	try{
+		enabled=new AudioContext();
+		audio=enabled;
+		toggle("sound","Sound on",true);
+		await enabled.resume();
+		if(audio===enabled)cue("select");
+	}catch{
+		if(audio!==enabled)return;
+		audio=null;
+		if(enabled)await enabled.close().catch(()=>{});
+		if(!audio)toggle("sound","Sound unavailable",false);
+	}
+};
+function cue(event){
+	if(!audio||audio.state!=="running")return;
+	const reduced=document.documentElement.hasAttribute("data-reduced");
+	let notes=score[event];
+	if(reduced){
+		if(event!=="home"&&event!=="short")return;
+		notes=[[0,notes.at(-1)[1],.22]];
+	}
+	const now=audio.currentTime+.02;
+	for(const[offset,pitch,length]of notes){
+		const start=now+offset;
+		const voice=audio.createOscillator(),volume=audio.createGain();
+		voice.type=event==="loss"?"triangle":"sine";
+		voice.frequency.value=440*2**((pitch-69)/12);
+		volume.gain.setValueAtTime(0,start);
+		volume.gain.linearRampToValueAtTime(reduced||event==="select"?.025:.05,start+.02);
+		volume.gain.exponentialRampToValueAtTime(.0001,start+length);
+		voice.connect(volume).connect(audio.destination);
+		voices.add(voice);
+		voice.onended=()=>{voices.delete(voice);voice.disconnect();volume.disconnect();};
+		voice.start(start);
+		voice.stop(start+length+.01);
+	}
+}
+function options(id,name,values){
+	const box=byId(id);
+	box.dataset.count=values.length;
+	box.replaceChildren(...values.map(([value,text,cost],i)=>{
+		const label=element("label","","option"),input=element("input");
+		Object.assign(input,{type:"radio",name,value,checked:i===0});
+		if(name==="spares"||name==="width")input.setAttribute("aria-label",countLabel(value,name==="spares"?"repair packet":"data packet"));
+		label.append(input,String(text));
+		if(cost!==undefined)label.append(element("small",`${cost} B`));
+		return label;
+	}));
+}
+function paint(pixels,dest=brush,scene=chapter.scene??index){
+	dest.clearRect(0,0,16,16);
+	if(!pixels)return;
+	pixels.forEach((ink,index)=>{
+		if(!ink)return;
+		const x=index%16,y=index>>4;
+		let color=y<4?"#e9dcbc":y>11?(y===12?"#6d8b89":"#3e5d67"):"#8394a2";
+		if(scene<0)color="#f5e9d3";
+		else if(scene){
+			color=scene===4?(y%3?"#7ec1c3":"#f5e9d3"):
+				scene===3?(y<9?"#f5e9d3":"#b18783"):(x<8?"#e7be80":"#d5bac0");
+		}else if(y>=7&&y<=11&&x>=5&&x<=8){
+			color=(x+y)%3?"#e7be80":"#f5e9d3";
+		}else if(y>=4&&y<=7){
+			color=y%2?"#a6796c":"#8a6058";
+		}
+		dest.fillStyle=color;
+		dest.fillRect(x,y,1,1);
+	});
+}
+function showMemory(kind,value,label){
+	const text=kind==="text";
+	picture.hidden=text;
+	byId("note-preview").hidden=!text;
+	say("note-preview",text?value:"");
+	paint(text?null:value);
+	picture.setAttribute("aria-label",label);
+}
+function editorActive(active){
+	picture.toggleAttribute("data-edit",active);
+	picture.role=active?"application":"img";
+	picture.tabIndex=active?0:-1;
+	if(active)picture.setAttribute("aria-describedby","editor-help memory-title");
+	else picture.removeAttribute("aria-describedby");
+	hide(!active,"editor");
+}
+function drawAt(event,extend=false){
+	const box=picture.getBoundingClientRect();
+	const cell=value=>Math.max(0,Math.min(15,Math.floor(value)));
+	const previous=cursor;
+	cursor=cell(16*(event.clientY-box.top)/ box.height)*16+cell(16*(event.clientX-box.left)/ box.width);
+	mark(extend?previous:cursor);
+}
+function mark(from=cursor){
+	const ink=Number(byId("eraser").getAttribute("aria-pressed")==="false");
+	const x=from%16,y=from>>4;
+	const dx=cursor%16-x,dy=(cursor>>4)-y;
+	const steps=Math.max(Math.abs(dx),Math.abs(dy));
+	for(let step=1;step<steps;step++){
+		drawing[16*Math.round(y+dy*step/steps)+Math.round(x+dx*step/steps)]=ink;
+	}
+	drawing[cursor]=ink;
+	preview();
+}
+picture.onpointerdown=event=>{
+	if(!picture.hasAttribute("data-edit")||event.button!==0||pointer!==undefined)return;
+	undo=drawing.slice();
+	pointer=event.pointerId;
+	picture.setPointerCapture(pointer);
+	drawAt(event);
+};
+picture.onpointermove=event=>{if(pointer===event.pointerId)drawAt(event,true);};
+picture.onlostpointercapture=event=>{if(pointer===event.pointerId)pointer=undefined;};
+picture.onkeydown=event=>{
+	if(!picture.hasAttribute("data-edit"))return;
+	let x=cursor%16,y=cursor>>4;
+	switch(event.key){
+		case"ArrowLeft":x=Math.max(0,x-1);break;
+		case"ArrowRight":x=Math.min(15,x+1);break;
+		case"ArrowUp":y=Math.max(0,y-1);break;
+		case"ArrowDown":y=Math.min(15,y+1);break;
+		case" ":case"Enter":event.preventDefault();undo=drawing.slice();mark();return;
+		default:return;
+	}
+	event.preventDefault();
+	cursor=16*y+x;
+	preview();
+};
+byId("eraser").onclick=()=>{
+	const erased=byId("eraser").getAttribute("aria-pressed")==="true";
+	toggle("eraser","Erase",!erased);
+};
+byId("clear").onclick=()=>{undo=drawing.slice();drawing.fill(0);preview();};
+byId("undo").onclick=()=>{if(undo)drawing.set(undo);undo=undefined;preview();};
+function packetStrip(list,k,count,lost=[],rebuilt=false){
+	list.replaceChildren();
+	for(let id=0;id<count;id++){
+		const repair=id>=k,gone=lost.includes(id);
+		const slot=element("li","","slot");
+		const recovered=rebuilt&&gone&&!repair;
+		slot.style.setProperty("--packet",id);
+		slot.dataset.kind=repair?"repair":"data";
+		slot.toggleAttribute("data-lost",gone);
+		slot.toggleAttribute("data-rebuild",recovered);
+		const mark=recovered?"+":gone?"×":repair?"R":"D";
+		const number=repair?id-k+1:id+1;
+		const label=`${repair?"Repair":"Data"} ${number}`;
+		if(pending?.manual&&!gone){
+			const capture=pending;
+			const button=document.createElement("button");
+			button.textContent=mark+number;
+			button.setAttribute("aria-label",`Erase ${label}`);
+			button.onkeydown=event=>{if(event.repeat)event.preventDefault();};
+			button.onclick=()=>{
+				if(pending!==capture||!capture.manual)return;
+				const kept=capsule.erase(capture.bytes,id);
+				if(kept===capture.bytes)return;
+				capture.bytes=kept;
+				capture.lost.push(id);
+				damageView();
+				(list.querySelector("button")||byId("recover")).focus();
+			};
+			slot.append(button);
+		}else{
+			slot.textContent=mark;
+			slot.setAttribute("aria-label",label+(recovered?", reconstructed":gone?", erased":""));
+		}
+		list.append(slot);
+	}
+}
+function plan(){
+	const{memory,codec,spares,width}=Object.fromEntries(new FormData(form));
+	const writing=chapter.draft||(isCapsule()&&memory==="1");
+	const[label,source]=writing?["Draft",byId("draft").value]:chapter.choices[memory];
+	const k=Number(width),n=k+Number(spares),kind=writing?"text":story.kind(chapter);
+	const quote=sender.quote(kind,source,k,n,chapter.budget);
+	return{label,source,k,n,kind,quote,choice:quote.choices?.find(item=>item.codec===codec)};
+}
+function paintBudget(ledger){
+	const{total,payload,parity}=ledger;
+	const overhead=total-payload-parity;
+	const budget=chapter.budget,remaining=budget-total;
+	const meter=byId("meter");
+	say("used",`${total} / ${budget} B`);
+	say("remaining",remaining<0?`${-remaining} B over budget`:`${remaining} B left`);
+	byId("remaining").toggleAttribute("data-over",remaining<0);
+	meter.toggleAttribute("data-over",remaining<0);
+	for(const[index,value]of[payload,overhead,parity].entries()){
+		meter.children[index].style.width=`${100*value/ Math.max(budget,total)}%`;
+	}
+	say("cost-payload",`Memory ${payload}`);
+	say("cost-overhead",`Wire ${overhead}`);
+	say("cost-parity",`Repair ${parity} B`);
+}
+function preview(){
+	const{label,source,k,n,kind,quote,choice}=plan();
+	const seedNotLoaded=hasUnloadedSeed();
+	const[min,max]=chapter.loss,protection=n-k;
+	const certainLoss=!isCapsule()&&protection<min;
+	const atRisk=!isCapsule()&&protection<max;
+	const failureTip=index===0&&firstLightFailures>=2?`Try ${max} repairs for this burst.`:
+		`Needs at least ${min} repairs. ${protection} selected.`;
+	showMemory(kind,source,label);
+	const editing=isCapsule()&&kind==="bitmap";
+	editorActive(editing);
+	byId("undo").disabled=!undo;
+	byId("message-editor").hidden=kind!=="text"||(!isCapsule()&&!chapter.draft);
+	say("memory-title",index===0?(label==="Whole view"?
+		"Whole view · The roof, the moon, the way home":"Light alone · The window you looked for"):label);
+	if(editing){
+		const x=cursor%16,y=cursor>>4;
+		brush.strokeStyle="#e7be80";
+		brush.lineWidth=.18;
+		brush.strokeRect(x+.08,y+.08,.84,.84);
+		say("memory-title",`Column ${x+1}, row ${y+1} · ${drawing[cursor]?"ink":"blank"}`);
+	}
+	for(const[i,codec]of["raw","rle"].entries()){
+		say(`${codec}-cost`,quote.ok?`${quote.choices[i].ledger.total} B`:"—");
+	}
+	const length=quote.rawBytes??new TextEncoder().encode(source).length;
+	const packingDelta=index===0&&quote.ok?quote.choices[0].ledger.total-quote.choices[1].ledger.total:0;
+	say("packing-hint",packingDelta?`Packed ${packingDelta>0?"saves":"adds"} ${Math.abs(packingDelta)} B on this send.`:
+		`${kind==="text"?"UTF-8":"Pixels"}: ${length} B raw${quote.ok?` · ${quote.choices[1].ledger.payload} B packed`:""}.`);
+	packetStrip(byId("plan-packets"),k,n);
+	paintBudget(choice?.ledger||{total:0,payload:0,parity:0});
+	inspect({k,n,report:choice&&{...choice,rawBytes:length}},"Preview · CRC not checked");
+	const send=byId("send");
+	send.disabled=seedNotLoaded||!choice?.fits;
+	send.toggleAttribute("data-risk",!seedNotLoaded&&Boolean(choice?.fits&&certainLoss));
+	say("send",seedNotLoaded?"Load seed first":!choice?"Message unavailable":!choice.fits?"Over budget":isCapsule()?"Encode packets":certainLoss?"Send anyway":"Transmit");
+	byId("strategy").toggleAttribute("data-risk",seedNotLoaded||!choice?.fits||atRisk);
+	say("strategy",seedNotLoaded?"Load the edited seed before transmitting.":
+		!choice?"Enter a valid message between 1 and 255 UTF-8 bytes.":
+		!choice.fits?"Over budget. Compare packing or change what you send.":
+		isCapsule()?`You can erase ${countLabel(protection,"packet")} and still recover your memory.`:
+		!atRisk?`Ready · Covers the forecast of ${countLabel(max,"lost packet")}.`:
+		certainLoss?`Will fail · ${failureTip}`:
+		`At risk · Covers only ${protection} of up to ${max} losses.`);
+}
+function inspect({k,n,report,bytes},status){
+	const ledger=report?.ledger;
+	const lines=[status];
+	if(k)lines.push(`${k} data + ${n-k} repair · ${k} intact required`);
+	if(ledger)lines.push(
+		`${report.codec.toUpperCase()}: ${report.rawBytes} B original → ${ledger.payload} B payload`,
+		`Header ${ledger.headers} · metadata ${ledger.fields} · CRC ${ledger.crc} · padding ${ledger.padding} · repair ${ledger.parity} B`,
+		`Total wire ${ledger.total} B`);
+	if(bytes){
+		const records=wire.parse(bytes).records;
+		lines.push(records?`${bytes.length} B survive`:`${bytes.length} B in capture · no valid packet list`);
+		records?.forEach((row,id)=>{if(row)lines.push(`ID ${id} (0-based)  ${Array.from(row,b=>b.toString(16).padStart(2,"0")).join("")}`);});
+	}
+	say("ledger",lines.join("\n"));
+}
+function setStage(stage){
+	byId("mission").dataset.stage=stage;
+	byId("back").className=stage==="damage"?"quiet":"action";
+	terminal.setAttribute("aria-labelledby",stage==="prepare"?"prepare-title":"result-title");
+}
+function navigation(){
+	const bar=byId("chapters");
+	bar.replaceChildren(...chapters.map(({title},i)=>{
+		const done=i<run.size;
+		const button=element("button",`${i+1}${done?" ✓":""}`,done&&"done");
+		button.setAttribute("aria-label",`Chapter ${i+1}, ${title}${done?", recovered":i>run.size?", locked":""}`);
+		if(i===index)button.setAttribute("aria-current","step");
+		button.disabled=Boolean(pending)||i>run.size;
+		button.onclick=()=>load(i,true);
+		return button;
+	}));
+	byId("open-archive").hidden=bar.hidden=index<0||run.size===0;
+	byId("open-archive").disabled=Boolean(pending);
+	for(const[id,active]of[["story-mode",index>=0],["signal-mode",isSignal()],["mode",isCapsule()]]){
+		byId(id).disabled=Boolean(pending);
+		if(active)byId(id).setAttribute("aria-current","page");
+		else byId(id).removeAttribute("aria-current");
+	}
+}
+function prepare(){
+	arrival.hidden=true;
+	form.hidden=false;
+	hide(!isCapsule(),"file-tools");
+	setStage("prepare");
+	say("frame-id","MEMORY BUFFER");
+	preview();
+}
+function load(next,focus){
+	if(pending||next>run.size)return;
+	importRevision++;
+	exported=undefined;
+	if(next<0&&index>=0)returnChapter=index;
+	index=next;
+	chapter=isCapsule()?workshop:isSignal()?challenge:chapters[index];
+	form.insertBefore(byId("repair-options"),byId(isCapsule()?"packing-options":"memory-options"));
+	byId("mission").dataset.chapter=chapter.scene??index;
+	say("chapter",isSignal()?"Signal":isCapsule()?"Memory Capsule":`${index+1} / ${chapters.length}${index?"":" · First Light"}`);
+	const heading=index?"chapter-title":"hook";
+	byId("hook").hidden=Boolean(index);
+	byId("chapter-title").hidden=!index;
+	say("chapter-title",chapter.title);
+	byId("scene-panel").setAttribute("aria-labelledby",heading);
+	say("mission-copy",chapter.copy||"Find the fewest bytes that can get this memory through. Replay a seed to try a different plan.");
+	const[min,max]=chapter.loss;
+	const forecast=min!==max?`${min} or ${max} packets will be lost. The loss repeats on retry.`:
+		`${countLabel(max,chapter.mode==="burst"?"neighboring packet":"packet")} will be lost.`;
+	say("forecast",isCapsule()?"You choose what to erase. Each repair covers one erasure.":`${forecast} Each repair covers one loss.`);
+	byId("memory-options").hidden=!chapter.choices||chapter.choices.length===1;
+	byId("width-options").hidden=chapter.sizes.length===1;
+	byId("draft").value=drafts.get(index)??chapter.draft??"";
+	say("draft-label",isCapsule()?"Write a memory":"Write to Dad");
+	form.elements.codec.value="raw";
+	say("memory-legend",index===0?`Memory · lowest cost with ${max} repairs`:"Memory");
+	options("memories","memory",chapter.choices?.map(([label,source],i)=>{
+		if(index!==0)return[i,label];
+		const data=chapter.sizes[0];
+		const plans=sender.quote("bitmap",source,data,data+max,chapter.budget).choices;
+		return[i,label,Math.min(...plans.map(plan=>plan.ledger.total))];
+	})||[]);
+	options("widths","width",chapter.sizes.map(n=>[n,n]));
+	options("spares","spares",Array.from({length:(chapter.repairs??max)+1},(_,n)=>[n,n]));
+	if(isCapsule())form.elements.spares.value="1";
+	byId("signal-tools").hidden=!isSignal();
+	if(isSignal())benchmark();
+	navigation();
+	prepare();
+	if(focus)byId(heading).focus();
+}
+function benchmark(){
+	byId("seed").value=challenge.id;
+	const best=personalBest(challenge);
+	say("benchmark",`Best possible ${challenge.optimum} B · Your best ${best===null?"—":best+" B"}`);
+}
+function hasUnloadedSeed(){
+	return isSignal()&&byId("seed").value.trim().toUpperCase()!==challenge.id;
+}
+function openSeed(value){
+	const next=signal.challenge(value.trim());
+	if(!next)return say("benchmark","Enter S1- followed by eight hex digits.");
+	challenge=next;
+	load(-2,true);
+}
+byId("mode").onclick=()=>{if(!isCapsule())load(-1,true);};
+byId("story-mode").onclick=()=>{if(index<0)load(returnChapter,true);};
+byId("signal-mode").onclick=()=>{if(!isSignal())load(-2,true);};
+byId("use-seed").onclick=()=>openSeed(byId("seed").value);
+byId("daily").onclick=()=>openSeed(signal.daily());
+byId("plan-jump").onclick=()=>{
+	const heading=byId("prepare-title");
+	heading.focus({preventScroll:true});
+	terminal.scrollIntoView({block:"start"});
+};
+byId("seed").oninput=preview;
+byId("seed").onkeydown=event=>{if(event.key==="Enter"){event.preventDefault();byId("use-seed").click();}};
+byId("seed").onfocus=event=>event.target.select();
+function archive(){
+	const complete=run.size===chapters.length;
+	say("archive-title",complete?"What came home":"Memory Archive");
+	const list=byId("archive-rows");
+	list.replaceChildren();
+	let saved=0;
+	for(let i=0;i<run.size;i++){
+		const{memory,spent}=run.get(i);
+		const spare=chapters[i].budget-spent;
+		saved+=spare;
+		const row=element("div","","archive-row");
+		row.append(element("strong",chapters[i].title));
+		if(memory.kind==="bitmap"){
+			const canvas=element("canvas");
+			canvas.width=canvas.height=16;
+			canvas.setAttribute("role","img");
+			canvas.setAttribute("aria-label",`Verified ${chapters[i].title} image`);
+			paint(memory.pixels,canvas.getContext("2d"),i);
+			row.prepend(canvas);
+		}else{
+			row.append(element("span",memory.text));
+		}
+		row.append(element("p",`${spent} B sent · ${spare} B left`,"hint"));
+		list.append(row);
+	}
+	const ending=complete?(run.get(0).memory.pixels.filter(Boolean).length<20?
+		"That little square of light made it home.":"The roof and the moon made it home.")+
+		`\n“${story.reply(last,run.get(last).memory)}”`:"";
+	byId("archive-ending").hidden=!complete;
+	say("archive-reply",ending);
+	say("archive-status",`${run.size} of ${chapters.length} memories recovered · ${saved} bytes saved.`+
+		(run.available?"":" Progress lasts until you close or reload this page."));
+	byId("archive").showModal();
+}
+byId("open-archive").onclick=archive;
+byId("close-archive").onclick=()=>byId("archive").close();
+byId("reset").onclick=()=>{
+	if(!confirm("Erase this story’s saved memories and progress?"))return;
+	run.reset(seed());
+	firstLightFailures=0;
+	byId("archive").close();
+	load(0,true);
+};
+byId("draft").oninput=event=>{drafts.set(index,event.target.value);preview();};
+form.addEventListener("change",()=>{preview();cue("select");});
+form.addEventListener("submit",event=>{
+	event.preventDefault();
+	if(pending||hasUnloadedSeed())return;
+	const{source,k,n,choice,kind,quote}=plan();
+	if(!choice?.fits)return;
+	importRevision++;
+	const sent=sender.encode(kind,source,k,n,choice.codec,chapter.budget);
+	const report={codec:sent.codec,ledger:sent.ledger,rawBytes:quote.rawBytes};
+	if(isCapsule()){
+		begin({bytes:sent.bytes,lost:[],k,n,spent:sent.bytes.length,manual:true,report});
+		setStage("damage");
+		result.textContent="Choose what gets through";
+		say("back","Return to editor");
+		hide(false,"back","recover");
+		damageView();
+		result.focus();
+		return;
+	}
+	const capture=channel.damage(sent.bytes,isSignal()?challenge.seed:index?run.seed:1,story.drops(chapter,run.seed),chapter.mode);
+	sent.bytes.fill(0);
+	begin({...capture,k,n,spent:sent.ledger.total,report});
+	cross();
+});
+function begin(capture){
+	pending=capture;
+	exported=undefined;
+	navigation();
+	showMemory("bitmap",null,"Memory in transit");
+	editorActive(false);
+	hide(true,"prepare","back","replay","reply","skip","recover","export","file-tools","receipt-key");
+	arrival.hidden=false;
+}
+function damageView(){
+	const{k,n,lost,bytes}=pending,keeps=n-lost.length;
+	packetStrip(byId("outcome-packets"),k,n,lost);
+	say("frame-id","ERASURE TEST");
+	say("memory-title","Only surviving packets can reach home");
+	const canRecover=keeps>=k;
+	say("result-copy",!lost.length?"Select D1 to erase the first data packet.":
+		canRecover?"Recover the memory here, or export the surviving packets to open elsewhere.":
+		"Too few packets remain. Return to the editor for a new send, or export the damaged capsule.");
+	say("result-stats",`${keeps} ${keeps===1?"survives":"survive"} · ${k} needed · ${canRecover?"Recovery possible":"Insufficient packets"}`);
+	offerExport(bytes);
+	inspect(pending,"Erasure test · CRC not checked");
+}
+function offerExport(bytes){
+	exported=bytes;
+	byId("export").hidden=false;
+	say("export",`Export capsule · ${bytes.length} B`);
+}
+byId("export").onclick=()=>{
+	if(!exported||byId("export").hidden)return;
+	const url=URL.createObjectURL(new Blob([exported],{type:"application/octet-stream"}));
+	const link=document.createElement("a");
+	Object.assign(link,{href:url,download:"memory.100bytes"});
+	document.body.append(link);
+	link.click();
+	link.remove();
+	setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+byId("recover").onclick=()=>{
+	if(!pending?.manual)return;
+	pending.manual=false;
+	hide(true,"recover","export","back");
+	cross();
+};
+function cross(){
+	const{k,n,lost}=pending;
+	say("frame-id","TRANSMITTING");
+	say("memory-title","In transit");
+	setStage("crossing");
+	skip.hidden=false;
+	result.textContent="Crossing the dark";
+	say("result-copy",`${isCapsule()?n-lost.length:n} packets in flight.`);
+	say("result-stats","");
+	packetStrip(byId("outcome-packets"),k,n,isCapsule()?lost:[]);
+	inspect({...pending,bytes:undefined},"In transit · CRC not checked");
+	cue("send");
+	if(document.documentElement.hasAttribute("data-reduced")){
+		finish();
+	}else{
+		result.focus();
+		timerLoss=setTimeout(()=>{
+			say("frame-id","SIGNAL INTERRUPTED");
+			packetStrip(byId("outcome-packets"),k,n,lost);
+			say("result-copy",`${lost.length} erased. Checking survivors.`);
+			cue("loss");
+		},345);
+		timerReceipt=setTimeout(finish,900);
+	}
+}
+byId("import").onclick=()=>byId("file").click();
+byId("file").onchange=async event=>{
+	const revision=++importRevision;
+	const file=event.target.files[0];
+	event.target.value="";
+	if(!file)return;
+	let bytes=new Uint8Array(0),error;
+	try{
+		if(file.size>wire.LIMIT)error="oversized";
+		else{
+			bytes=new Uint8Array(await file.arrayBuffer());
+			if(bytes.length!==file.size)error="read";
+		}
+	}catch{error="read";}
+	if(revision!==importRevision||!isCapsule()||pending)return;
+	const{records,k=0,n=0,stride=0}=wire.parse(bytes);
+	const lost=records?.flatMap((record,i)=>record?[]:[i])||[];
+	begin({bytes,k,n,lost,spent:n*stride,imported:file.size,error});
+	finish();
+};
+function finish(){
+	if(!pending)return;
+	const{bytes,lost,k,n,spent,imported,error,report}=pending;
+	const fromFile=imported!==undefined;
+	pending=null;
+	clearTimeout(timerLoss);
+	clearTimeout(timerReceipt);
+	const received=error?wire.fail(error):receiver.receive(bytes);
+	const success=received.ok&&(index<0||run.remember(index,bytes));
+	const kept=n-lost.length;
+	navigation();
+	packetStrip(byId("outcome-packets"),k,n,lost,success);
+	skip.hidden=true;
+	byId("back").hidden=false;
+	hide(!isCapsule(),"file-tools");
+	byId("replay").hidden=!success||isCapsule();
+	say("replay",isSignal()?"Next puzzle":"Replay chapter");
+	say("back",isCapsule()?"Return to editor":!success?"Adjust repairs":isSignal()?"Replay challenge":index===last?"Read ending":"Next chapter");
+	if(isCapsule()&&!fromFile)offerExport(bytes);
+	let pass=index===4?` · Seed ${run.seed}`:"";
+	if(isSignal()&&success){
+		const previous=personalBest(challenge);
+		const best=personalBest(challenge,spent);
+		const gap=spent-challenge.optimum;
+		pass=` · ${gap?`${gap} B above optimum`:"Matched optimum"} · Best ${best} B`;
+		if(previous!==null&&spent<previous)pass+=` · New best by ${previous-spent} B`;
+		pass+=` · ${challenge.id}`;
+	}
+	say("result-stats",fromFile?`${imported} B in capsule`:`${spent} B sent · ${bytes.length} B received · ${chapter.budget-spent} B left${pass}`);
+	setStage(success?"received":"failed");
+	say("frame-id",success?"VERIFIED AT EARTH":"NO IMAGE RECEIVED");
+	say("memory-title",success?"Recovered memory":"Memory unrecovered");
+	result.textContent=success?"Home received.":"The signal went dark.";
+	inspect({k,n,bytes:error?null:bytes,report:report||(received.ok?{...received,rawBytes:received.raw.length}:null)},
+		success?"Recovered · CRC-32 verified":received.code==="crc"?"Rejected · CRC-32 mismatch":"Unrecovered · CRC-32 unverified");
+	if(success){
+		if(index===0)firstLightFailures=0;
+		showMemory(received.kind,received.pixels||received.text,`Recovered ${chapter.title} image`);
+		const rebuilt=lost.filter(id=>id<k).length;
+		byId("receipt-key").hidden=!rebuilt;
+		say("result-copy",`${countLabel(lost.length,"packet")} erased. ${rebuilt?
+			`${countLabel(rebuilt,"data packet")} rebuilt from ${countLabel(kept,"survivor")}.`:
+			"All data packets arrived."} Checksum verified.`);
+		if(index>=0){
+			say("reply",`“${story.reply(index,received)}”`);
+			byId("reply").hidden=false;
+		}
+		cue("home");
+	}else{
+		picture.setAttribute("aria-label","No memory was recovered");
+		const details={oversized:"Capsules may contain at most 100 bytes.",truncated:"A packet is incomplete.",
+			duplicate:"A packet ID is repeated.",version:"Unsupported capsule version.","no-packets":"No packets survived."};
+		let feedback=details[received.code]||"These packets could not be read or verified.";
+		if(!isCapsule()||received.code==="insufficient"){
+			feedback=`Only ${kept} of ${k} needed packets arrived.`;
+			if(!fromFile)feedback+=` ${lost.length} lost · ${n-k} covered by repairs.`;
+			if(index===0&&++firstLightFailures>=2){
+				feedback+=` Try ${lost.length} repair packets. If over budget, compare Raw and Packed or choose Light alone.`;
+			}else if(!fromFile)feedback+=" Add repair packets before sending again.";
+		}
+		say("result-copy",feedback);
+		cue("short");
+	}
+	result.focus();
+}
+skip.onclick=()=>{if(pending&&!pending.manual){stopCues();finish();}};
+function retry(){
+	if(isSignal())benchmark();
+	prepare();
+	if(isCapsule())(picture.hidden?byId("draft"):picture).focus();
+	else{
+		const repair=form.querySelector('input[name="spares"]:checked');
+		repair.focus({preventScroll:true});
+		repair.closest("fieldset").scrollIntoView({block:"center"});
+	}
+}
+byId("back").onclick=()=>{
+	if(isCapsule()){
+		importRevision++;
+		if(pending)pending.bytes.fill(0);
+		pending=exported=undefined;
+		navigation();
+		retry();
+	}else if(isSignal()||byId("mission").dataset.stage!=="received")retry();
+	else if(index===last)archive();
+	else load(index+1,true);
+};
+byId("replay").onclick=()=>{
+	if(!isSignal())return retry();
+	const next=(parseInt(challenge.id.slice(3),16)+1)>>>0;
+	openSeed(`S1-${next.toString(16).padStart(8,"0")}`);
+};
+const icon=new XMLSerializer().serializeToString(byId("identity"));
+byId("favicon").href=`data:image/svg+xml,${encodeURIComponent(icon)}`;
+setMotion();
+load(Math.min(run.size,last));
+})();
+</script>
+</body>
+</html>

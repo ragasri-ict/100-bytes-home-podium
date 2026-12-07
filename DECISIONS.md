@@ -1,0 +1,2 @@
+# Decisions and provenance
+The user set the concept, constraints and locked copy. Codex assisted with event-period rules, planning, verification, wire engine, art, sound, Story, Capsule, Signal and release optimization. Work began in an empty workspace. No TearBack code, external artwork, font, template or dependency is used. Preserve this disclosure for submission. The entrant should explain the ledger and demonstrate actual erasure. [Protocol](PROTOCOL.md)

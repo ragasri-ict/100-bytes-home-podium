@@ -1,0 +1,2 @@
+# Architecture
+One offline UTF-8/LF HTML. Story supplies authored memories and seeded passes; Capsule supplies editor input or survivors. Both use the wire blocks and shared controls. Recovery takes only survivor bytes, validates and renders typed content. Text uses textContent. The Story archive persists survivor records and decodes on read. Storage denial falls back to the session. Signal can supply its own pass/objective. Keep Engineering View observational. [Protocol](PROTOCOL.md)
